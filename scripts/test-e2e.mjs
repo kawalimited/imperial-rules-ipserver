@@ -41,8 +41,15 @@ async function startAppServer() {
 }
 
 const mockMc = createMockMinecraftSlpServer({
-  version: { name: '1.21.4', protocol: 769 },
-  players: { max: 20, online: 5 },
+  version: { name: 'Paper 26.3', protocol: 769 },
+  players: {
+    max: 99,
+    online: 2,
+    sample: [
+      { name: 'PlayerNickname1', id: '00000000-0000-0000-0000-000000000001' },
+      { name: 'PlayerNickname2', id: '00000000-0000-0000-0000-000000000002' }
+    ]
+  },
   description: { text: 'Imperial Hardcore | Java Edition' }
 });
 
@@ -61,8 +68,11 @@ try {
   assert.equal(homeRes.status, 200);
   const homeHtml = await homeRes.text();
   assert.ok(homeHtml.includes('Imperial Hardcore | Java Edition'));
+  assert.ok(homeHtml.includes('Paper 1.20 – 26.3'));
   assert.ok(homeHtml.includes('Cara Bergabung ke Server'));
   assert.ok(homeHtml.includes('Player Online'));
+  assert.ok(homeHtml.includes('pl_toggle'));
+  assert.ok(homeHtml.includes('pl_panel'));
   assert.ok(homeHtml.includes('Copy IP Server'));
   assert.ok(!homeHtml.includes('Daftar &amp; Interview'));
   assert.ok(!homeHtml.includes('Cek Status Pendaftaran'));
@@ -99,19 +109,20 @@ try {
     assert.equal(r.status, 404, `Expected 404 for removed route ${oldPath}`);
   }
 
-  // 3. /api/server-status returns real ONLINE player count (5 / 20) from mock MC SLP server
+  // 3. /api/server-status returns real ONLINE player count (2 / 99) and nickname list
   clearMinecraftStatusCache();
   const onlineRes = await fetch(`${base}/api/server-status`);
   assert.equal(onlineRes.status, 200);
   const onlineJson = await onlineRes.json();
   assert.equal(onlineJson.ok, true);
   assert.equal(onlineJson.online, true);
-  assert.equal(onlineJson.players.online, 5);
-  assert.equal(onlineJson.players.max, 20);
-  assert.equal(onlineJson.version, '1.21.4');
+  assert.equal(onlineJson.players.online, 2);
+  assert.equal(onlineJson.players.max, 99);
+  assert.deepEqual(onlineJson.players.list, ['PlayerNickname1', 'PlayerNickname2']);
+  assert.equal(onlineJson.version, 'Paper 26.3');
   assert.equal(onlineJson.source, 'mc-slp');
 
-  // 4. When MC server is offline, /api/server-status returns online: false and players: null (no fake numbers, no HTTP 500)
+  // 4. When MC server is offline, /api/server-status returns online: false and players: null (no stale nicknames, no HTTP 500)
   await new Promise((resolve) => mockMc.close(resolve));
   clearMinecraftStatusCache();
   const offlineRes = await fetch(`${base}/api/server-status`);
@@ -121,7 +132,7 @@ try {
   assert.equal(offlineJson.online, false);
   assert.equal(offlineJson.players, null);
 
-  console.log('ALL PUBLIC WEBSITE & MINECRAFT SERVER STATUS E2E TESTS PASSED!');
+  console.log('ALL PUBLIC WEBSITE, VERSION RANGE & PLAYER LIST E2E TESTS PASSED!');
 } finally {
   await new Promise((resolve) => server.close(resolve));
   if (mockMc.listening) {
