@@ -21,7 +21,7 @@ export function renderSite(state) {
   renderRules(state);
 
   if ($('ft')) {
-    $('ft').innerHTML = `<b>${esc(state.name)}</b> · Minecraft Java Edition Roleplay Hardcore. Jangan bagikan password akunmu kepada siapa pun.`;
+    $('ft').innerHTML = `<b>${esc(state.name)}</b> · Minecraft Java Edition Roleplay Hardcore. © copyright created by ItzMeeRezz_ 2026.`;
   }
 }
 
