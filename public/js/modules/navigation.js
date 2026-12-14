@@ -25,6 +25,12 @@ export function renderSite(state) {
   }
 }
 
+export function sortPlayerNames(names) {
+  return [...names].sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })
+  );
+}
+
 function renderPlayerList(statusData) {
   const listEl = $('pl_list');
   if (!listEl) return;
@@ -45,10 +51,12 @@ function renderPlayerList(statusData) {
     return;
   }
 
-  listEl.innerHTML = names
+  const sortedNames = sortPlayerNames(names);
+
+  listEl.innerHTML = sortedNames
     .map(
       (name) =>
-        `<span class="srv-pl-item"><span class="srv-dot" aria-hidden="true"></span><span>${esc(name)}</span></span>`
+        `<span class="srv-pl-item"><span class="srv-dot" aria-hidden="true"></span><span class="srv-pl-name">${esc(name)}</span></span>`
     )
     .join('');
 }
