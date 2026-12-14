@@ -10,10 +10,10 @@ export function renderSite(state) {
   if ($('hn')) $('hn').textContent = state.name;
   if ($('ht')) $('ht').textContent = state.tag;
   if ($('s2')) $('s2').textContent = state.address || state.ip;
-  if ($('s3')) $('s3').textContent = state.ver || 'Java Edition';
+  if ($('s3')) $('s3').textContent = state.ver || 'Paper 1.20 – 26.3';
   if ($('join_ip')) $('join_ip').textContent = state.address || state.ip;
   if ($('join_port')) $('join_port').textContent = state.port || '19209';
-  if ($('join_ver')) $('join_ver').textContent = state.ver || 'Java Edition';
+  if ($('join_ver')) $('join_ver').textContent = state.ver || 'Paper 1.20 – 26.3';
   if ($('discord_btn') && state.discord) {
     $('discord_btn').href = state.discord;
   }
@@ -21,8 +21,36 @@ export function renderSite(state) {
   renderRules(state);
 
   if ($('ft')) {
-    $('ft').innerHTML = `<b>${esc(state.name)}</b> · Minecraft Java Edition Roleplay Hardcore. copyright created by ItzMeeRezz_ 2026.`;
+    $('ft').innerHTML = `<b>${esc(state.name)}</b> · Minecraft Java Edition Roleplay Hardcore. Jangan bagikan password akunmu kepada siapa pun.`;
   }
+}
+
+function renderPlayerList(statusData) {
+  const listEl = $('pl_list');
+  if (!listEl) return;
+
+  if (!statusData || statusData.ok === false || !statusData.online) {
+    listEl.innerHTML = '<span class="srv-pl-empty">Daftar pemain tidak tersedia.</span>';
+    return;
+  }
+
+  const players = statusData.players;
+  const names = Array.isArray(players?.list) ? players.list : [];
+
+  if (names.length === 0) {
+    listEl.innerHTML =
+      players?.online === 0
+        ? '<span class="srv-pl-empty">Tidak ada pemain yang sedang online.</span>'
+        : '<span class="srv-pl-empty">Daftar pemain tidak tersedia.</span>';
+    return;
+  }
+
+  listEl.innerHTML = names
+    .map(
+      (name) =>
+        `<span class="srv-pl-item"><span class="srv-dot" aria-hidden="true"></span><span>${esc(name)}</span></span>`
+    )
+    .join('');
 }
 
 export function renderServerStatus(statusData, state) {
@@ -36,7 +64,7 @@ export function renderServerStatus(statusData, state) {
 
   const address = statusData?.address || state.address;
   const port = statusData?.port ? String(statusData.port) : state.port;
-  const version = statusData?.version || state.ver || 'Java Edition';
+  const version = state.ver || 'Paper 1.20 – 26.3';
 
   if (address) {
     state.address = address;
@@ -56,6 +84,7 @@ export function renderServerStatus(statusData, state) {
       badge.className = 'st st-offline';
     }
     if (playersEl) playersEl.textContent = 'Tidak tersedia';
+    renderPlayerList(statusData);
     return;
   }
 
@@ -78,6 +107,8 @@ export function renderServerStatus(statusData, state) {
     }
     if (playersEl) playersEl.textContent = 'Tidak tersedia';
   }
+
+  renderPlayerList(statusData);
 }
 
 function bindCopyButton(btn, getAddress, defaultLabel) {
@@ -96,8 +127,23 @@ function bindCopyButton(btn, getAddress, defaultLabel) {
   });
 }
 
+function initPlayerListToggle() {
+  const toggleBtn = $('pl_toggle');
+  const panel = $('pl_panel');
+  if (!toggleBtn || !panel) return;
+
+  toggleBtn.addEventListener('click', () => {
+    const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+    const nextState = !isOpen;
+    toggleBtn.setAttribute('aria-expanded', String(nextState));
+    panel.setAttribute('aria-hidden', String(!nextState));
+    panel.classList.toggle('is-open', nextState);
+  });
+}
+
 export function initNavigation(getState) {
   const getAddress = () => getState().address || getState().ip;
   bindCopyButton($('cip'), getAddress, 'Salin IP Server');
   bindCopyButton($('cip2'), getAddress, 'Copy IP Server');
+  initPlayerListToggle();
 }
