@@ -1,0 +1,43 @@
+@media (hover: hover) {
+  .btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--line);
+    filter: brightness(1.06);
+  }
+
+  .grid4 .blk:hover,
+  .steps .blk:hover,
+  .srv:hover,
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: #6b171d;
+    box-shadow: 8px 8px 0 var(--line);
+  }
+}
+
+@media (max-width: 860px) {
+  .fg {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .hg {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .kh-anim .rv,
+  .kh-anim .rv-down,
+  .kh-anim .rv-scale {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
