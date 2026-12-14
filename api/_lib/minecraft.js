@@ -12,7 +12,7 @@ export function getMinecraftConfig() {
   const host = parsedHost || 'basic.raehost.com';
   const portNum = Number.parseInt(process.env.MINECRAFT_SERVER_PORT || parsedPort || '19209', 10);
   const port = Number.isInteger(portNum) && portNum > 0 && portNum <= 65535 ? portNum : 19209;
-  const version = (process.env.MINECRAFT_SERVER_VERSION || 'Java Edition').trim();
+  const version = (process.env.MINECRAFT_SERVER_VERSION || 'Paper 1.20 – 26.3').trim();
 
   return {
     host,
@@ -20,6 +20,26 @@ export function getMinecraftConfig() {
     address: port === 25565 ? host : `${host}:${port}`,
     version
   };
+}
+
+function cleanPlayerNames(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const names = [];
+  for (const item of rawList) {
+    const raw =
+      typeof item === 'string'
+        ? item
+        : typeof item?.name_clean === 'string'
+          ? item.name_clean
+          : typeof item?.name === 'string'
+            ? item.name
+            : typeof item?.name_raw === 'string'
+              ? item.name_raw
+              : '';
+    const cleaned = raw.replace(/§[0-9a-fk-or]/gi, '').trim();
+    if (cleaned) names.push(cleaned);
+  }
+  return names;
 }
 
 function encodeVarInt(value) {
@@ -127,13 +147,14 @@ export function pingJavaServerTcp(host, port, timeoutMs = TCP_TIMEOUT_MS) {
 
         const onlineCount = Number(parsed?.players?.online);
         const maxCount = Number(parsed?.players?.max);
+        const playerList = cleanPlayerNames(parsed?.players?.sample);
         const versionName = typeof parsed?.version?.name === 'string' ? parsed.version.name.trim() : '';
 
         finish(null, {
           online: true,
           players:
             Number.isFinite(onlineCount) && Number.isFinite(maxCount)
-              ? { online: onlineCount, max: maxCount }
+              ? { online: onlineCount, max: maxCount, list: playerList }
               : null,
           version: versionName || null,
           source: 'mc-slp'
@@ -176,6 +197,7 @@ async function pingViaFallbackApi(host, port) {
 
     const onlineCount = Number(data?.players?.online);
     const maxCount = Number(data?.players?.max);
+    const playerList = cleanPlayerNames(data?.players?.list);
     const versionName =
       typeof data?.version?.name_clean === 'string'
         ? data.version.name_clean.trim()
@@ -187,7 +209,7 @@ async function pingViaFallbackApi(host, port) {
       online: true,
       players:
         Number.isFinite(onlineCount) && Number.isFinite(maxCount)
-          ? { online: onlineCount, max: maxCount }
+          ? { online: onlineCount, max: maxCount, list: playerList }
           : null,
       version: versionName || null,
       source: 'mcstatus-fallback'
