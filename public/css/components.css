@@ -129,21 +129,53 @@ nav .w {
 }
 
 .srv-pl-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px 12px;
+  align-items: start;
   background: #0b0505;
   border: 2px solid var(--line);
   padding: 10px 12px;
   font-size: 13px;
+  line-height: 1.4;
+  max-height: 270px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gr) #0b0505;
+}
+
+.srv-pl-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.srv-pl-list::-webkit-scrollbar-track {
+  background: #0b0505;
+}
+
+.srv-pl-list::-webkit-scrollbar-thumb {
+  background: var(--dirt);
+  border: 1px solid var(--line);
+}
+
+.srv-pl-list::-webkit-scrollbar-thumb:hover {
+  background: var(--gr);
 }
 
 .srv-pl-item {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  min-width: 0;
   color: var(--fg);
+  font-size: 13px;
   font-weight: 600;
+}
+
+.srv-pl-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
   word-break: break-word;
 }
 
@@ -156,6 +188,7 @@ nav .w {
 }
 
 .srv-pl-empty {
+  grid-column: 1 / -1;
   color: var(--mut);
   font-size: 13px;
 }
@@ -278,5 +311,10 @@ details p { margin: 8px 0 0; }
 @media (max-width: 640px) {
   .join-box {
     grid-template-columns: 1fr;
+  }
+
+  .srv-pl-list {
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+    gap: 8px 10px;
   }
 }
