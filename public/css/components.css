@@ -68,6 +68,98 @@ nav .w {
 .srv .it span:first-child { color: var(--mut); }
 .srv b { text-align: right; word-break: break-all; }
 
+.srv-pl-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.srv-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: var(--sf2);
+  color: var(--fg);
+  border: 2px solid var(--line);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.24s var(--ease-out), border-color 0.2s var(--ease-io), background-color 0.2s var(--ease-io);
+}
+
+.srv-arrow svg {
+  transition: transform 0.24s var(--ease-out);
+}
+
+.srv-arrow[aria-expanded="true"] {
+  border-color: var(--gr);
+}
+
+.srv-arrow[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.srv-pl-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -10px;
+  transition: grid-template-rows 0.28s var(--ease-out), opacity 0.24s var(--ease-io), margin-top 0.28s var(--ease-out);
+}
+
+.srv-pl-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0;
+}
+
+.srv-pl-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.srv-pl-title {
+  font: 700 11px var(--font-display);
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.srv-pl-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  background: #0b0505;
+  border: 2px solid var(--line);
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.srv-pl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.srv-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38c958;
+  flex: none;
+}
+
+.srv-pl-empty {
+  color: var(--mut);
+  font-size: 13px;
+}
+
 .st {
   display: inline-block;
   padding: 2px 10px;
