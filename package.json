@@ -1,0 +1,14 @@
+{
+  "name": "imperial-hardcore-public",
+  "version": "1.0.0",
+  "description": "Website publik Imperial Hardcore | Java Edition dengan live status server dan panduan bergabung langsung.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test-e2e.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

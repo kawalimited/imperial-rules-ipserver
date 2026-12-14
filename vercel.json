@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 10
+    }
+  },
+  "headers": [
+    {
+      "source": "/api/server-status",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, s-maxage=20, stale-while-revalidate=10" }
+      ]
+    }
+  ]
+}
