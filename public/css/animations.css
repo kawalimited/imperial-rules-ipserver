@@ -1,0 +1,93 @@
+.hearts { display: flex; gap: 6px; margin-bottom: 14px; }
+.hearts svg { width: 30px; height: 30px; animation: bob 1.6s ease-in-out infinite; }
+.hearts svg:nth-child(2) { animation-delay: 0.2s; }
+.hearts svg:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+
+.btn {
+  transition:
+    transform 0.22s var(--ease-out),
+    box-shadow 0.22s var(--ease-out),
+    background-color 0.22s var(--ease-io),
+    border-color 0.22s var(--ease-io),
+    opacity 0.22s var(--ease-io);
+}
+
+.btn:active,
+.btn.is-pressed {
+  transform: translate(2px, 2px) scale(0.965);
+  box-shadow: 1px 1px 0 var(--line);
+  transition-duration: 0.1s;
+}
+
+.kh-rip {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  transform: scale(0);
+  animation: khRip 0.5s var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+@keyframes khRip {
+  to { transform: scale(3.2); opacity: 0; }
+}
+
+@media (hover: hover) {
+  .blk, details {
+    transition:
+      transform 0.24s var(--ease-out),
+      box-shadow 0.24s var(--ease-out),
+      border-color 0.22s var(--ease-io);
+  }
+}
+
+input {
+  transition:
+    border-color 0.22s var(--ease-io),
+    box-shadow 0.22s var(--ease-io),
+    background-color 0.22s var(--ease-io);
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--gr);
+  box-shadow: 0 0 0 3px rgba(212, 21, 28, 0.22);
+  background: #100606;
+}
+
+details > summary { transition: color 0.2s var(--ease-io), opacity 0.2s var(--ease-io); }
+details[open] > summary ~ * { animation: khDetailsIn 0.24s var(--ease-out) both; }
+@keyframes khDetailsIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scroll Reveal (JS adds .kh-anim to html when ready) */
+.kh-anim .rv {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.42s var(--ease-out), transform 0.42s var(--ease-out);
+  transition-delay: calc(var(--stagger, 0) * 45ms);
+}
+
+.kh-anim .rv-down {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transition: opacity 0.38s var(--ease-out), transform 0.38s var(--ease-out);
+  transition-delay: calc(var(--stagger, 0) * 45ms);
+}
+
+.kh-anim .rv-scale {
+  opacity: 0;
+  transform: scale(0.98);
+  transition: opacity 0.42s var(--ease-out), transform 0.42s var(--ease-out);
+  transition-delay: calc(var(--stagger, 0) * 45ms);
+}
+
+.kh-anim .rv.is-visible,
+.kh-anim .rv-down.is-visible,
+.kh-anim .rv-scale.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
