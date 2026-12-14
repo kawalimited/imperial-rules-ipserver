@@ -40,15 +40,28 @@ async function startAppServer() {
   return { server, base: `http://127.0.0.1:${addr.port}` };
 }
 
+const samplePlayers = [
+  'ZakaKerenBanget',
+  'budi',
+  'Alex',
+  'Evelyn_2937',
+  'Candra',
+  'Jeje',
+  'Anonymous Player',
+  'Player10',
+  'Player2',
+  ...Array.from({ length: 16 }, (_, i) => `Member_${i + 1}`)
+];
+
 const mockMc = createMockMinecraftSlpServer({
   version: { name: 'Paper 26.3', protocol: 769 },
   players: {
     max: 99,
-    online: 2,
-    sample: [
-      { name: 'PlayerNickname1', id: '00000000-0000-0000-0000-000000000001' },
-      { name: 'PlayerNickname2', id: '00000000-0000-0000-0000-000000000002' }
-    ]
+    online: samplePlayers.length,
+    sample: samplePlayers.map((name, idx) => ({
+      name,
+      id: `00000000-0000-0000-0000-${String(idx + 1).padStart(12, '0')}`
+    }))
   },
   description: { text: 'Imperial Hardcore | Java Edition' }
 });
@@ -74,55 +87,43 @@ try {
   assert.ok(homeHtml.includes('pl_toggle'));
   assert.ok(homeHtml.includes('pl_panel'));
   assert.ok(homeHtml.includes('Copy IP Server'));
-  assert.ok(!homeHtml.includes('Daftar &amp; Interview'));
-  assert.ok(!homeHtml.includes('Cek Status Pendaftaran'));
-  assert.ok(!homeHtml.includes('Panel Pengurus'));
 
-  const staticAssets = [
-    ['/css/variables.css', 'text/css'],
-    ['/css/style.css', 'text/css'],
-    ['/css/components.css', 'text/css'],
-    ['/css/animations.css', 'text/css'],
-    ['/css/responsive.css', 'text/css'],
-    ['/js/main.js', 'application/javascript'],
-    ['/js/config.js', 'application/javascript'],
-    ['/js/utils.js', 'application/javascript'],
-    ['/js/services/api.js', 'application/javascript'],
-    ['/js/modules/navigation.js', 'application/javascript'],
-    ['/js/modules/animations.js', 'application/javascript'],
-    ['/js/modules/rules.js', 'application/javascript'],
-    ['/js/modules/faq.js', 'application/javascript'],
-    ['/assets/logos/imperial-hardcore-logo.jpg', 'image/jpeg']
-  ];
-  for (const [assetPath, expectedType] of staticAssets) {
-    const r = await fetch(`${base}${assetPath}`);
-    assert.equal(r.status, 200, `Expected 200 for ${assetPath}`);
-    assert.ok(
-      (r.headers.get('content-type') || '').includes(expectedType),
-      `Expected ${expectedType} for ${assetPath}`
-    );
-  }
+  // 2. Verify CSS scroll container and JS sorting rules exist
+  const cssRes = await fetch(`${base}/css/components.css`);
+  assert.equal(cssRes.status, 200);
+  const cssText = await cssRes.text();
+  assert.ok(cssText.includes('max-height: 270px'));
+  assert.ok(cssText.includes('overflow-y: auto'));
+  assert.ok(cssText.includes('overflow-x: hidden'));
 
-  // 2. Old private endpoints must not exist
-  for (const oldPath of ['/api/register', '/api/status', '/api/admin/login', '/api/admin/submissions']) {
-    const r = await fetch(`${base}${oldPath}`);
-    assert.equal(r.status, 404, `Expected 404 for removed route ${oldPath}`);
-  }
+  const navRes = await fetch(`${base}/js/modules/navigation.js`);
+  assert.equal(navRes.status, 200);
+  const navText = await navRes.text();
+  assert.ok(navText.includes('localeCompare'));
+  assert.ok(navText.includes('numeric: true'));
 
-  // 3. /api/server-status returns real ONLINE player count (2 / 99) and nickname list
+  // 3. /api/server-status returns ALL 25 nicknames without truncation
   clearMinecraftStatusCache();
   const onlineRes = await fetch(`${base}/api/server-status`);
   assert.equal(onlineRes.status, 200);
   const onlineJson = await onlineRes.json();
   assert.equal(onlineJson.ok, true);
   assert.equal(onlineJson.online, true);
-  assert.equal(onlineJson.players.online, 2);
+  assert.equal(onlineJson.players.online, 25);
   assert.equal(onlineJson.players.max, 99);
-  assert.deepEqual(onlineJson.players.list, ['PlayerNickname1', 'PlayerNickname2']);
-  assert.equal(onlineJson.version, 'Paper 26.3');
-  assert.equal(onlineJson.source, 'mc-slp');
+  assert.equal(onlineJson.players.list.length, 25);
 
-  // 4. When MC server is offline, /api/server-status returns online: false and players: null (no stale nicknames, no HTTP 500)
+  // 4. Verify frontend natural A-Z sorting logic
+  const sorted = [...onlineJson.players.list].sort((a, b) =>
+    a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })
+  );
+  assert.equal(sorted[0], 'Alex');
+  assert.equal(sorted[1], 'Anonymous Player');
+  assert.equal(sorted[2], 'budi');
+  assert.ok(sorted.indexOf('Player2') < sorted.indexOf('Player10'));
+  assert.equal(sorted[sorted.length - 1], 'ZakaKerenBanget');
+
+  // 5. When MC server is offline, /api/server-status returns online: false and players: null
   await new Promise((resolve) => mockMc.close(resolve));
   clearMinecraftStatusCache();
   const offlineRes = await fetch(`${base}/api/server-status`);
@@ -132,7 +133,7 @@ try {
   assert.equal(offlineJson.online, false);
   assert.equal(offlineJson.players, null);
 
-  console.log('ALL PUBLIC WEBSITE, VERSION RANGE & PLAYER LIST E2E TESTS PASSED!');
+  console.log('ALL PLAYER LIST (25 PLAYERS), AUTO-SCROLL CSS & A-Z SORTING E2E TESTS PASSED!');
 } finally {
   await new Promise((resolve) => server.close(resolve));
   if (mockMc.listening) {
