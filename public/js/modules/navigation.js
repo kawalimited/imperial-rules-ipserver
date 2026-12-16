@@ -149,9 +149,20 @@ function initPlayerListToggle() {
   });
 }
 
+function initCommunityCards() {
+  document.querySelectorAll('.comm-wa-card[data-href]').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      const url = card.getAttribute('data-href');
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  });
+}
+
 export function initNavigation(getState) {
   const getAddress = () => getState().address || getState().ip;
   bindCopyButton($('cip'), getAddress, 'Salin IP Server');
   bindCopyButton($('cip2'), getAddress, 'Copy IP Server');
   initPlayerListToggle();
+  initCommunityCards();
 }
