@@ -292,7 +292,7 @@ details p { margin: 8px 0 0; }
 
 .comm-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: 1fr;
   gap: 18px;
 }
 
@@ -306,6 +306,32 @@ details p { margin: 8px 0 0; }
 .comm-grid .blk p {
   margin: 6px 0 0;
   font-size: 14px;
+}
+
+.comm-wa-card {
+  cursor: pointer;
+}
+
+.comm-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.comm-wa-ico {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: #0b0505;
+  border: 2px solid var(--line);
+  color: #25d366;
+  flex: none;
+}
+
+.comm-wa-btn {
+  background: linear-gradient(135deg, var(--gr) 0%, #7a0c11 100%);
+  border-color: var(--line);
 }
 
 @media (max-width: 640px) {
