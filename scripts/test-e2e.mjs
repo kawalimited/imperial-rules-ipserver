@@ -88,6 +88,15 @@ try {
   assert.ok(homeHtml.includes('pl_panel'));
   assert.ok(homeHtml.includes('Copy IP Server'));
 
+  // 1b. Verify WhatsApp Community card is positioned ABOVE Discord card with exact links
+  const waIdx = homeHtml.indexOf('WHATSAPP COMMUNITY');
+  const dcIdx = homeHtml.indexOf('Discord Resmi Imperial Hardcore');
+  assert.ok(waIdx !== -1, 'WhatsApp Community card should exist');
+  assert.ok(dcIdx !== -1, 'Discord card should exist');
+  assert.ok(waIdx < dcIdx, 'WhatsApp Community card must appear above Discord card');
+  assert.ok(homeHtml.includes('https://chat.whatsapp.com/Cerg9pSk78M25Gxi8EqZso?s=cl&amp;p=a&amp;iam=2'));
+  assert.ok(homeHtml.includes('https://discord.gg/Vg2wxqcYMR'));
+
   // 2. Verify CSS scroll container and JS sorting rules exist
   const cssRes = await fetch(`${base}/css/components.css`);
   assert.equal(cssRes.status, 200);
@@ -133,7 +142,7 @@ try {
   assert.equal(offlineJson.online, false);
   assert.equal(offlineJson.players, null);
 
-  console.log('ALL PLAYER LIST (25 PLAYERS), AUTO-SCROLL CSS & A-Z SORTING E2E TESTS PASSED!');
+  console.log('ALL PUBLIC WEBSITE, WHATSAPP COMMUNITY & PLAYER LIST E2E TESTS PASSED!');
 } finally {
   await new Promise((resolve) => server.close(resolve));
   if (mockMc.listening) {
