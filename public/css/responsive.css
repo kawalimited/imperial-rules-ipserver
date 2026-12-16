@@ -7,6 +7,7 @@
 
   .grid4 .blk:hover,
   .steps .blk:hover,
+  .comm-grid .blk:hover,
   .srv:hover,
   .card:hover {
     transform: translateY(-2px);
